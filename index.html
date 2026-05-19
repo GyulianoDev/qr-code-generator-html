@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gerador de QR Code</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: 30px 18px;
+      font-family: Arial, Helvetica, sans-serif;
+      background: linear-gradient(135deg, #edf2f7, #dbe4f0);
+      color: #1b1b1b;
+    }
+
+    .container {
+      max-width: 950px;
+      margin: auto;
+      background: #ffffff;
+      padding: 28px;
+      border-radius: 24px;
+      box-shadow: 0 15px 45px rgba(0, 0, 0, 0.10);
+    }
+
+    .topo {
+      text-align: center;
+      margin-bottom: 25px;
+    }
+
+    .topo h1 {
+      margin: 0;
+      font-size: 32px;
+      color: #111;
+    }
+
+    .topo p {
+      margin: 10px auto 0;
+      max-width: 600px;
+      color: #666;
+      font-size: 15px;
+      line-height: 1.6;
+    }
+
+    .info {
+      background: #f6f8fb;
+      border: 1px solid #e7ecf3;
+      padding: 18px;
+      border-radius: 18px;
+      margin-bottom: 22px;
+      font-size: 14px;
+      line-height: 1.7;
+      color: #333;
+    }
+
+    .info strong {
+      color: #111;
+    }
+
+    .info code {
+      display: inline-block;
+      background: #e9edf3;
+      color: #222;
+      padding: 3px 7px;
+      border-radius: 6px;
+      font-size: 13px;
+      margin-top: 4px;
+      word-break: break-all;
+    }
+
+    .linha {
+      display: grid;
+      grid-template-columns: 1fr 230px 46px;
+      gap: 10px;
+      margin-bottom: 12px;
+      align-items: center;
+    }
+
+    input {
+      width: 100%;
+      padding: 13px 14px;
+      border: 1px solid #d5dce6;
+      border-radius: 12px;
+      font-size: 14px;
+      outline: none;
+      transition: 0.2s;
+      background: #fff;
+    }
+
+    input:focus {
+      border-color: #111;
+      box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.08);
+    }
+
+    button, a {
+      border: 0;
+      background: #111;
+      color: white;
+      padding: 12px 15px;
+      border-radius: 12px;
+      cursor: pointer;
+      text-decoration: none;
+      font-size: 14px;
+      display: inline-block;
+      transition: 0.2s;
+    }
+
+    button:hover, a:hover {
+      background: #333;
+      transform: translateY(-1px);
+    }
+
+    .remover {
+      background: #ef4444;
+      padding: 12px;
+      font-weight: bold;
+    }
+
+    .remover:hover {
+      background: #dc2626;
+    }
+
+    .acoes {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .btn-secundario {
+      background: #eef1f5;
+      color: #111;
+    }
+
+    .btn-secundario:hover {
+      background: #dfe5ec;
+    }
+
+    .lista {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      justify-content: center;
+      margin-top: 30px;
+    }
+
+    .card {
+      background: #ffffff;
+      border: 1px solid #edf0f4;
+      padding: 18px;
+      border-radius: 20px;
+      width: 245px;
+      text-align: center;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+    }
+
+    .card h3 {
+      margin: 0 0 12px;
+      font-size: 17px;
+      color: #111;
+      word-break: break-word;
+    }
+
+    .qrcode {
+      margin: 12px 0;
+      display: flex;
+      justify-content: center;
+    }
+
+    .link {
+      font-size: 12px;
+      color: #666;
+      word-break: break-all;
+      line-height: 1.4;
+      min-height: 38px;
+    }
+
+    .card .botoes {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+
+    .vazio {
+      text-align: center;
+      color: #777;
+      font-size: 14px;
+      margin-top: 25px;
+    }
+
+    @media(max-width: 720px) {
+      .container {
+        padding: 22px;
+      }
+
+      .topo h1 {
+        font-size: 26px;
+      }
+
+      .linha {
+        grid-template-columns: 1fr;
+      }
+
+      .remover {
+        width: 100%;
+      }
+
+      .card {
+        width: 100%;
+        max-width: 280px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="container">
+
+    <div class="topo">
+      <h1>Gerador de QR Code</h1>
+      <p>
+        Cole um link, escolha um nome para o arquivo e gere seus QR Codes em poucos segundos.
+        Você pode criar um ou vários ao mesmo tempo.
+      </p>
+    </div>
+
+    <div class="info">
+      <strong>Como usar:</strong><br><br>
+
+      Primeiro, hospede sua imagem em algum lugar, como o <strong>Cloudinary</strong>.
+      Depois, copie o link direto da imagem e cole aqui embaixo.<br><br>
+
+      No Cloudinary é simples: entre na sua conta, vá em <strong>Assets</strong>,
+      envie a imagem em <strong>Upload</strong> e copie o link gerado.<br><br>
+
+      Exemplo de link direto:<br>
+      <code>https://res.cloudinary.com/sua-conta/image/upload/foto.jpg</code><br><br>
+
+      Depois disso, coloque um nome para o arquivo, como
+      <code>cardapio_cliente</code>, clique em <strong>Gerar QR Codes</strong>
+      e baixe a imagem pronta.
+    </div>
+
+    <div id="campos"></div>
+
+    <div class="acoes">
+      <button onclick="adicionarCampo()">+ Adicionar outro link</button>
+      <button onclick="gerarQRCodes()">Gerar QR Codes</button>
+      <button class="btn-secundario" onclick="limparTudo()">Limpar tudo</button>
+    </div>
+
+    <div class="lista" id="lista"></div>
+
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+
+  <script>
+    const campos = document.getElementById("campos");
+    const lista = document.getElementById("lista");
+
+    function adicionarCampo(link = "", nome = "") {
+      const div = document.createElement("div");
+      div.className = "linha";
+
+      div.innerHTML = `
+        <input
+          class="linkInput"
+          placeholder="Cole aqui o link da imagem, site ou arquivo"
+          value="${link}"
+        >
+
+        <input
+          class="nomeInput"
+          placeholder="Nome do arquivo, opcional"
+          value="${nome}"
+        >
+
+        <button class="remover" onclick="this.parentElement.remove()">X</button>
+      `;
+
+      campos.appendChild(div);
+    }
+
+    function gerarQRCodes() {
+      lista.innerHTML = "";
+
+      const linhas = document.querySelectorAll(".linha");
+      let total = 0;
+
+      linhas.forEach((linha, i) => {
+        const link = linha.querySelector(".linkInput").value.trim();
+        const nomeDigitado = linha.querySelector(".nomeInput").value.trim();
+
+        if (!link) return;
+
+        total++;
+
+        const id = `qr-${Date.now()}-${i}`;
+        const nomeArquivo = nomeDigitado || `qrcode_${total}`;
+
+        const card = document.createElement("div");
+        card.className = "card";
+
+        card.innerHTML = `
+          <h3>${nomeArquivo}</h3>
+
+          <div class="qrcode" id="${id}"></div>
+
+          <p class="link">${link}</p>
+
+          <div class="botoes">
+            <a href="${link}" target="_blank">Abrir</a>
+            <button onclick="baixarQRCode('${id}', '${nomeArquivo}')">Baixar</button>
+          </div>
+        `;
+
+        lista.appendChild(card);
+
+        new QRCode(document.getElementById(id), {
+          text: link,
+          width: 180,
+          height: 180,
+          colorDark: "#111111",
+          colorLight: "#ffffff",
+          correctLevel: QRCode.CorrectLevel.H
+        });
+      });
+
+      if (total === 0) {
+        lista.innerHTML = `
+          <p class="vazio">
+            Você precisa colocar pelo menos um link para gerar o QR Code.
+          </p>
+        `;
+      }
+    }
+
+    function baixarQRCode(id, nomeArquivo) {
+      const img = document.querySelector(`#${id} img`);
+      const canvas = document.querySelector(`#${id} canvas`);
+
+      if (!img && !canvas) {
+        alert("Não consegui encontrar esse QR Code. Gere novamente e tente baixar.");
+        return;
+      }
+
+      const url = img ? img.src : canvas.toDataURL("image/png");
+
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${nomeArquivo}.png`;
+      a.click();
+    }
+
+    function limparTudo() {
+      campos.innerHTML = "";
+      lista.innerHTML = "";
+      adicionarCampo();
+    }
+
+    adicionarCampo(
+      "https://res.cloudinary.com/dj9obxbmw/image/upload/v1779218699/WhatsApp_Image_2026-05-19_at_16.23.53_wkfklw.jpg",
+      "imagem_1"
+    );
+  </script>
+
+</body>
+</html>
